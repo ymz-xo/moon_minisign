@@ -1,0 +1,29 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "ymz-xo/moon_minisign/internal/ed25519"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn public_key_from_seed(Bytes) -> Bytes raise Ed25519Error
+
+pub fn sha512(Bytes) -> Bytes
+
+pub fn sign(Bytes, Bytes) -> Bytes raise Ed25519Error
+
+pub fn verify(Bytes, Bytes, Bytes) -> Bool raise Ed25519Error
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub suberror Ed25519Error {
+  InvalidSeedLength(Int32)
+  InvalidPublicKeyLength(Int32)
+  InvalidSignatureLength(Int32)
+}
+
+// Types and methods
+
+// Type aliases
+
+// Traits

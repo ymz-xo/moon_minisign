@@ -1,30 +1,120 @@
 # moon_minisign
 
-Pure MoonBit implementation of [Minisign](https://jedisct1.github.io/minisign/) (`Ed25519` + `BLAKE2b` + `scrypt`) digital signature library and CLI tool with zero external C runtime dependencies.
+[![CI](https://github.com/ymz-xo/moon_minisign/actions/workflows/stable_check.yml/badge.svg)](https://github.com/ymz-xo/moon_minisign/actions/workflows/stable_check.yml)
 
-## Features (In Progress)
+A pure MoonBit implementation of **[Minisign](https://jedisct1.github.io/minisign/)** (`Ed25519` + `BLAKE2b` + `scrypt`) digital signature library and CLI tool — **100% byte-for-byte interoperable** with official `jedisct1/minisign 0.12`, with zero external C runtime dependencies.
 
-- **Pure MoonBit Cryptographic Primitives**
-  - `BLAKE2b` (RFC 7693, 1–64 byte digest, keyed & unkeyed)
-  - `Ed25519` (RFC 8032, sign, verify, keypair derivation)
-  - `scrypt` (RFC 7914, libsodium `pickparams` compatible secret key encryption/decryption)
-  - Strict `Base64` (RFC 4648)
-- **Full Minisign Format Compatibility**
-  - Public key (`.pub`) parsing & encoding (`Ed`)
-  - Secret key (`.key`) encrypted (`Sc` + `B2`) and unencrypted parsing & generation
-  - Signature (`.minisig`) legacy (`Ed`) and prehashed (`ED`) signing & verification with trusted comment protection
-- **Multi-Target & CLI**
-  - Works across `wasm`, `wasm-gc`, `js`, and `native` targets
-  - CLI subcommands (`generate`, `sign`, `verify`)
+[中文说明](#中文说明) | [Quick Start](#quick-start) | [CLI Usage](#cli-usage) | [Verification Report](#verification--differential-testing)
 
-## Development
+---
+
+## Features
+
+- **100% Pure MoonBit Cryptographic Core** (`internal/*`, zero C FFI):
+  - `internal/base64`: Strict RFC 4648 Base64 codec (rejects malformed & non-canonical padding)
+  - `internal/blake2b`: RFC 7693 BLAKE2b streaming & one-shot hash (1–64 bytes, keyed & unkeyed)
+  - `internal/ed25519`: FIPS 180-4 SHA-512 + RFC 8032 Ed25519 with strict canonical $S < L$ and point-encoding checks
+  - `internal/scrypt`: FIPS 180-4 SHA-256 + HMAC-SHA256 + PBKDF2 + RFC 7914 scrypt + exact libsodium `pickparams` mapping
+- **Full Minisign Format Compatibility**:
+  - `.pub` public key box & single-line Base64 encoding/decoding (`Ed`)
+  - `.key` secret key encrypted (`Sc` + `B2` with BLAKE2b-256 checksum) and unencrypted (`-W`) formats
+  - `.minisig` prehashed (`ED`, BLAKE2b-512) and legacy (`Ed`) signing & verification with trusted comment protection
+  - Wildcard zero key ID, CRLF/LF line endings, and UTF-8 trusted comments
+- **Cross-Target**: Verified on `wasm`, `wasm-gc`, `js`, and `native` (via CI).
+
+---
+
+## Quick Start
+
+Add the module to your MoonBit project:
+
+```bash
+moon add ymz-xo/moon_minisign
+```
+
+### Library Example (Sign & Verify)
+
+```moonbit nocheck
+///|
+test "sign and verify example" {
+  let sk = @moon_minisign.SecretKey::generate()
+  let pk = sk.public_key()
+  let data = b"release artifact payload"
+
+  let sig = sk.sign(
+    data,
+    prehashed=true,
+    trusted_comment="timestamp:1764720000\tfile:app.tar.gz",
+  )
+
+  let verified_comment = @moon_minisign.verify_with_base64_pk(
+    pk.to_base64(),
+    sig.to_box(),
+    data,
+  )
+  assert_eq(verified_comment, "timestamp:1764720000\tfile:app.tar.gz")
+}
+```
+
+---
+
+## CLI Usage
+
+Run directly from the repository with `moon run`:
+
+```bash
+# 1. Generate a password-encrypted keypair (or pass -W for unencrypted)
+moon run --target js cmd/main -- generate -p minisign.pub -s minisign.key --password "your-passphrase"
+
+# 2. Sign a file (prehashed ED mode by default; pass -l for legacy Ed mode)
+moon run --target js cmd/main -- sign -m release.tar.gz -s minisign.key --password "your-passphrase" -t "file:release.tar.gz"
+
+# 3. Verify a signature using a .pub file or single-line Base64 public key (-P)
+moon run --target js cmd/main -- verify -m release.tar.gz -p minisign.pub
+moon run --target js cmd/main -- verify -m release.tar.gz -P RWRy34ci4h0xbRCGEeQs6GjIMTrSVR8Lp/IwY8Kyk0H3AdJeo7ukkMVc
+
+# 4. Inspect a signature or public key file
+moon run --target js cmd/main -- inspect-sig release.tar.gz.minisig
+moon run --target js cmd/main -- inspect-pub minisign.pub
+```
+
+---
+
+## Verification & Differential Testing
+
+Every cryptographic primitive and protocol layer is verified against official standards and live `jedisct1/minisign 0.12` binaries:
+
+| Component | Standard / Reference | Verified Coverage |
+| :--- | :--- | :--- |
+| `internal/base64` | RFC 4648 | All standard vectors + non-canonical padding rejection |
+| `internal/blake2b` | RFC 7693 | BLAKE2b-512 / BLAKE2b-256 vectors + streaming + multi-block + keyed |
+| `internal/ed25519` | FIPS 180-4 & RFC 8032 §7.1 | SHA-512 NIST vectors + Ed25519 Vectors 1–3 + malleability ($S \ge L$) rejection |
+| `internal/scrypt` | RFC 7914 §12 & libsodium | SHA-256, HMAC-SHA256, scrypt Vectors 1–3 + `pickparams` interactive/sensitive presets |
+| `moon_minisign` | `jedisct1/minisign 0.12` | Bidirectional byte-for-byte interop: `.pub`, unencrypted `.key`, **scrypt-encrypted `.key` decrypted directly by official `minisign 0.12`**, `ED` prehashed & `Ed` legacy `.minisig` |
+
+Run all checks locally:
 
 ```bash
 moon check --deny-warn
-moon test --target all
+moon fmt
+moon test --target wasm
+moon test --target wasm-gc
+moon test --target js
 ```
+
+---
+
+## 中文说明
+
+`moon_minisign` 是使用纯 MoonBit 从零实现的 [Minisign](https://jedisct1.github.io/minisign/) 数字签名与验证基础库及 CLI 工具，零外部 C 运行时依赖，支持 `wasm` / `wasm-gc` / `js` / `native` 多后端：
+
+- **纯 MoonBit 密码学底层**：完整实现了严格 Base64（RFC 4648）、BLAKE2b（RFC 7693）、SHA-512 与 Ed25519（RFC 8032，强制校验规范标量 $S < L$ 防延展攻击）、SHA-256 / HMAC / scrypt（RFC 7914 及 libsodium `pickparams` 兼容映射）。
+- **与官方 `minisign 0.12` 双向字节级兼容**：
+  - 官方 `minisign 0.12` 生成的 `.pub`、`.key` 与 `.minisig`（Prehashed `ED` 与 Legacy `Ed`）均可被本库直接解析和验证，重新签名输出逐字节完全一致；
+  - 本库使用 `scrypt` 加密生成的 `.key` 可直接被官方 `minisign 0.12 -S` 输入口令解密并完成签名。
+- **开箱即用的库 API 与 CLI**：支持 `generate`、`sign`、`verify`、`inspect-sig`、`inspect-pub` 全流程命令。
 
 ## Attribution & License
 
-- Specification & reference compatibility: [jedisct1/minisign](https://github.com/jedisct1/minisign) (ISC License)
-- This project is licensed under the Apache-2.0 License. See [LICENSE](./LICENSE).
+- Protocol specification and reference compatibility: [jedisct1/minisign](https://github.com/jedisct1/minisign) (ISC License).
+- This project is an independent clean-room MoonBit implementation licensed under the **Apache-2.0 License**. See [LICENSE](./LICENSE).

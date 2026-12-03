@@ -1,0 +1,26 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "ymz-xo/moon_minisign/internal/base64"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn decode(String) -> Bytes raise Base64Error
+
+pub fn encode(Bytes) -> String
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub suberror Base64Error {
+  InvalidLength(Int32)
+  InvalidCharacter(Char, Int32)
+  InvalidPadding
+  NonCanonicalPadding
+}
+
+// Types and methods
+
+// Type aliases
+
+// Traits

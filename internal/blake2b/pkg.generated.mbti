@@ -1,0 +1,37 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "ymz-xo/moon_minisign/internal/blake2b"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn hash(Bytes, out_len? : Int32, key? : Bytes) -> Bytes raise Blake2bError
+
+pub fn hash_256(Bytes) -> Bytes
+
+pub fn hash_512(Bytes) -> Bytes
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub suberror Blake2bError {
+  InvalidDigestLength(Int32)
+  InvalidKeyLength(Int32)
+}
+
+// Types and methods
+pub struct Hasher {
+  h : FixedArray[UInt64]
+  buf : FixedArray[Byte]
+  mut buf_len : Int32
+  mut t0 : UInt64
+  mut t1 : UInt64
+  out_len : Int32
+}
+pub fn Hasher::finalize(Self) -> Bytes
+pub fn Hasher::new(out_len? : Int32, key? : Bytes) -> Self raise Blake2bError
+pub fn Hasher::update(Self, Bytes) -> Unit
+
+// Type aliases
+
+// Traits

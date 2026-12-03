@@ -3,6 +3,7 @@ package "ymz-xo/moon_minisign"
 
 import {
   "moonbitlang/core/debug",
+  "ymz-xo/moon_minisign/internal/blake2b",
 }
 
 // Values
@@ -44,6 +45,20 @@ pub suberror MinisignError {
 }
 
 // Types and methods
+pub struct PrehashSigner {
+  hasher : @blake2b.Hasher
+}
+pub fn PrehashSigner::new() -> Self
+pub fn PrehashSigner::sign(Self, SecretKey, trusted_comment? : String, untrusted_comment? : String) -> Signature raise MinisignError
+pub fn PrehashSigner::update(Self, Bytes) -> Unit
+
+pub struct PrehashVerifier {
+  hasher : @blake2b.Hasher
+}
+pub fn PrehashVerifier::new() -> Self
+pub fn PrehashVerifier::update(Self, Bytes) -> Unit
+pub fn PrehashVerifier::verify(Self, PublicKey, Signature) -> String raise MinisignError
+
 #derive(Eq, @debug.Debug)
 pub struct PublicKey {
   key_id : Bytes

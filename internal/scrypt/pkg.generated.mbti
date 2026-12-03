@@ -1,0 +1,35 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "ymz-xo/moon_minisign/internal/scrypt"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn hmac_sha256(Bytes, Bytes) -> Bytes
+
+pub fn libsodium_pickparams(UInt64, UInt64) -> (Int32, Int32, Int32) raise ScryptError
+
+pub fn pbkdf2_hmac_sha256_c1(Bytes, Bytes, Int32) -> Bytes
+
+pub fn scrypt(Bytes, Bytes, Int32, Int32, Int32, Int32) -> Bytes raise ScryptError
+
+pub fn scrypt_libsodium(Bytes, Bytes, UInt64, UInt64, Int32) -> Bytes raise ScryptError
+
+pub fn sha256(Bytes) -> Bytes
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub suberror ScryptError {
+  InvalidCostN(Int32)
+  InvalidBlockSizeR(Int32)
+  InvalidParallelismP(Int32)
+  InvalidOutputLength(Int32)
+  ParamsTooLarge
+}
+
+// Types and methods
+
+// Type aliases
+
+// Traits

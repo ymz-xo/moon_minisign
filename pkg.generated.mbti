@@ -23,6 +23,8 @@ pub let opslimit_sensitive : UInt64
 
 pub fn verify_with_base64_pk(String, String, Bytes, allow_legacy? : Bool) -> String raise MinisignError
 
+pub fn verify_with_keyring(Array[PublicKey], Signature, Bytes, allow_legacy? : Bool) -> (PublicKey, String) raise MinisignError
+
 pub fn verify_with_pk_box(String, String, Bytes, allow_legacy? : Bool) -> String raise MinisignError
 
 // Errors
@@ -69,6 +71,7 @@ pub fn PublicKey::from_base64(String, untrusted_comment? : String) -> Self raise
 pub fn PublicKey::from_box(String) -> Self raise MinisignError
 pub fn PublicKey::key_id_bytes(Self) -> Bytes
 pub fn PublicKey::key_id_hex(Self) -> String
+pub fn PublicKey::matches_signature(Self, Signature) -> Bool
 pub fn PublicKey::raw_bytes(Self) -> Bytes
 pub fn PublicKey::to_base64(Self) -> String
 pub fn PublicKey::to_box(Self) -> String
@@ -88,6 +91,7 @@ pub fn SecretKey::generate(untrusted_comment? : String) -> Self raise MinisignEr
 pub fn SecretKey::key_id_bytes(Self) -> Bytes
 pub fn SecretKey::key_id_hex(Self) -> String
 pub fn SecretKey::public_key(Self) -> PublicKey
+pub fn SecretKey::reencrypt(String, old_password? : String, String, Bytes, opslimit? : UInt64, memlimit? : UInt64) -> String raise MinisignError
 pub fn SecretKey::sign(Self, Bytes, prehashed? : Bool, trusted_comment? : String, untrusted_comment? : String) -> Signature raise MinisignError
 pub fn SecretKey::to_box_encrypted(Self, String, Bytes, opslimit? : UInt64, memlimit? : UInt64) -> String raise MinisignError
 pub fn SecretKey::to_box_unencrypted(Self) -> String

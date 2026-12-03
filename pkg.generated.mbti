@@ -1,11 +1,95 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "ymz-xo/moon_minisign"
 
+import {
+  "moonbitlang/core/debug",
+}
+
 // Values
+pub fn blake2b_256(Bytes) -> Bytes
+
+pub fn blake2b_512(Bytes) -> Bytes
+
+pub let memlimit_interactive : UInt64
+
+pub let memlimit_sensitive : UInt64
+
+pub let opslimit_interactive : UInt64
+
+pub let opslimit_sensitive : UInt64
+
+pub fn verify_with_base64_pk(String, String, Bytes, allow_legacy? : Bool) -> String raise MinisignError
+
+pub fn verify_with_pk_box(String, String, Bytes, allow_legacy? : Bool) -> String raise MinisignError
 
 // Errors
+#derive(Eq, @debug.Debug)
+pub suberror MinisignError {
+  InvalidPublicKeyFormat(String)
+  InvalidSecretKeyFormat(String)
+  InvalidSignatureFormat(String)
+  UnsupportedAlgorithm(String)
+  UnsupportedKdf(String)
+  UnsupportedChecksum(String)
+  InvalidKeyId
+  KeyIdMismatch
+  InvalidChecksum
+  InvalidSignature
+  InvalidTrustedCommentSignature
+  LegacySignatureDisallowed
+  MissingPassword
+  CryptoError(String)
+}
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub struct PublicKey {
+  key_id : Bytes
+  public_key : Bytes
+  untrusted_comment : String
+}
+pub fn PublicKey::from_base64(String, untrusted_comment? : String) -> Self raise MinisignError
+pub fn PublicKey::from_box(String) -> Self raise MinisignError
+pub fn PublicKey::key_id_bytes(Self) -> Bytes
+pub fn PublicKey::key_id_hex(Self) -> String
+pub fn PublicKey::raw_bytes(Self) -> Bytes
+pub fn PublicKey::to_base64(Self) -> String
+pub fn PublicKey::to_box(Self) -> String
+pub fn PublicKey::untrusted_comment(Self) -> String
+pub fn PublicKey::verify(Self, Bytes, Signature, allow_legacy? : Bool) -> String raise MinisignError
+
+#derive(Eq, @debug.Debug)
+pub struct SecretKey {
+  key_id : Bytes
+  seed : Bytes
+  public_key : Bytes
+  untrusted_comment : String
+}
+pub fn SecretKey::from_box(String, password? : String) -> Self raise MinisignError
+pub fn SecretKey::from_seed(Bytes, Bytes, untrusted_comment? : String) -> Self raise MinisignError
+pub fn SecretKey::key_id_bytes(Self) -> Bytes
+pub fn SecretKey::key_id_hex(Self) -> String
+pub fn SecretKey::public_key(Self) -> PublicKey
+pub fn SecretKey::sign(Self, Bytes, prehashed? : Bool, trusted_comment? : String, untrusted_comment? : String) -> Signature raise MinisignError
+pub fn SecretKey::to_box_encrypted(Self, String, Bytes, opslimit? : UInt64, memlimit? : UInt64) -> String raise MinisignError
+pub fn SecretKey::to_box_unencrypted(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub struct Signature {
+  prehashed : Bool
+  key_id : Bytes
+  signature : Bytes
+  untrusted_comment : String
+  trusted_comment : String
+  global_signature : Bytes
+}
+pub fn Signature::from_box(String) -> Self raise MinisignError
+pub fn Signature::is_prehashed(Self) -> Bool
+pub fn Signature::key_id_bytes(Self) -> Bytes
+pub fn Signature::key_id_hex(Self) -> String
+pub fn Signature::to_box(Self) -> String
+pub fn Signature::trusted_comment(Self) -> String
+pub fn Signature::untrusted_comment(Self) -> String
 
 // Type aliases
 

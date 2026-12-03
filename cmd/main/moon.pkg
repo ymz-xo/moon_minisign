@@ -1,0 +1,5 @@
+// import {
+//   "ymz-xo/moon_minisign" @lib,
+// }
+
+pkgtype(kind: "executable")

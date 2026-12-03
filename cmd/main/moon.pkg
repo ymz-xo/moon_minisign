@@ -1,5 +1,7 @@
-// import {
-//   "ymz-xo/moon_minisign" @lib,
-// }
+import {
+  "moonbitlang/core/env",
+  "moonbitlang/x/fs",
+  "ymz-xo/moon_minisign" @minisign,
+}
 
 pkgtype(kind: "executable")

@@ -81,6 +81,31 @@ pub fn SecretKey::from_seed(
 }
 
 ///|
+/// Generate a cryptographically random Minisign keypair using OS randomness (`@env.rand`).
+pub fn SecretKey::generate(
+  untrusted_comment~ : String = "minisign encrypted secret key",
+) -> SecretKey raise MinisignError {
+  let seed = match @env.rand(32) {
+    Some(b) => b
+    None => raise CryptoError("OS random generator unavailable")
+  }
+  let key_id = match @env.rand(8) {
+    Some(b) => b
+    None => raise CryptoError("OS random generator unavailable")
+  }
+  SecretKey::from_seed(seed, key_id, untrusted_comment~)
+}
+
+///|
+/// Generate a 32-byte cryptographically random salt for scrypt key encryption.
+pub fn generate_salt() -> Bytes raise MinisignError {
+  match @env.rand(32) {
+    Some(b) => b
+    None => raise CryptoError("OS random generator unavailable")
+  }
+}
+
+///|
 /// Extract the corresponding Minisign `PublicKey`.
 pub fn SecretKey::public_key(self : SecretKey) -> PublicKey {
   {
@@ -164,9 +189,17 @@ pub fn SecretKey::from_box(
   let seed = plain[8:40].to_owned()
   let public_key = plain[40:72].to_owned()
   let stored_cksum = plain[72:104].to_owned()
-  let expected_cksum = compute_sk_checksum(key_id, seed, public_key)
-  if !constant_time_eq(stored_cksum, expected_cksum) {
-    raise InvalidChecksum
+  let mut is_zero_cksum = true
+  for i in 0..<32 {
+    if stored_cksum[i] != b'\x00' {
+      is_zero_cksum = false
+    }
+  }
+  if is_encrypted || !is_zero_cksum {
+    let expected_cksum = compute_sk_checksum(key_id, seed, public_key)
+    if !constant_time_eq(stored_cksum, expected_cksum) {
+      raise InvalidChecksum
+    }
   }
   // Also verify derived public key matches embedded public key
   let derived_pk = @ed25519.public_key_from_seed(seed) catch {
@@ -194,7 +227,8 @@ fn SecretKey::build_keynum_sk_plain(self : SecretKey) -> FixedArray[Byte] {
 }
 
 ///|
-/// Serialize this secret key in Minisign unencrypted (`-W`) `.key` box format.
+/// Serialize this secret key in Minisign unencrypted (`-W`) `.key` box format,
+/// matching official `minisign 0.12` (zeroed KDF fields and zeroed checksum slot).
 pub fn SecretKey::to_box_unencrypted(self : SecretKey) -> String {
   let raw = FixedArray::make(158, b'\x00')
   raw[0] = b'E'
@@ -203,9 +237,12 @@ pub fn SecretKey::to_box_unencrypted(self : SecretKey) -> String {
   raw[3] = b'\x00'
   raw[4] = b'B'
   raw[5] = b'2'
-  let plain = self.build_keynum_sk_plain()
-  for i in 0..<104 {
-    raw[54 + i] = plain[i]
+  for i in 0..<8 {
+    raw[54 + i] = self.key_id[i]
+  }
+  for i in 0..<32 {
+    raw[62 + i] = self.seed[i]
+    raw[94 + i] = self.public_key[i]
   }
   let b64 = @base64.encode(Bytes::from_array(raw))
   "\{untrusted_comment_prefix}\{self.untrusted_comment}\n\{b64}\n"

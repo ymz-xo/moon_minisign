@@ -10,6 +10,8 @@ pub fn blake2b_256(Bytes) -> Bytes
 
 pub fn blake2b_512(Bytes) -> Bytes
 
+pub fn generate_salt() -> Bytes raise MinisignError
+
 pub let memlimit_interactive : UInt64
 
 pub let memlimit_sensitive : UInt64
@@ -67,6 +69,7 @@ pub struct SecretKey {
 }
 pub fn SecretKey::from_box(String, password? : String) -> Self raise MinisignError
 pub fn SecretKey::from_seed(Bytes, Bytes, untrusted_comment? : String) -> Self raise MinisignError
+pub fn SecretKey::generate(untrusted_comment? : String) -> Self raise MinisignError
 pub fn SecretKey::key_id_bytes(Self) -> Bytes
 pub fn SecretKey::key_id_hex(Self) -> String
 pub fn SecretKey::public_key(Self) -> PublicKey

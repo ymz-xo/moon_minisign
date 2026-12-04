@@ -219,6 +219,7 @@ pub fn scrypt(
 // WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
 // ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 // OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
 ///|
 /// Map libsodium (opslimit, memlimit) to scrypt (n_log2, r, p) using libsodium's
 /// exact `pickparams` algorithm from crypto_pwhash_scryptsalsa208sha256.

@@ -1,0 +1,63 @@
+# Third-Party Notices and Licenses
+
+Original MoonBit source code in ymz-xo/moon_minisign is licensed under the Apache-2.0 License (see LICENSE).
+The following third-party upstream works are ported, adapted, or referenced by this repository, and their required copyright and license notices are included in full below.
+
+================================================================================
+1. jedisct1/libsodium (ISC License)
+================================================================================
+Source: https://github.com/jedisct1/libsodium
+Upstream file: src/libsodium/crypto_pwhash/scryptsalsa208sha256/pwhash_scryptsalsa208sha256.c
+Scope in this repository:
+  - libsodium_pickparams in internal/scrypt/scrypt.mbt is a direct MoonBit port of pickparams from libsodium.
+
+/*
+ * ISC License
+ *
+ * Copyright (c) 2013-2026
+ * Frank Denis <j at pureftpd dot org>
+ *
+ * Permission to use, copy, modify, and/or distribute this software for any
+ * purpose with or without fee is hereby granted, provided that the above
+ * copyright notice and this permission notice appear in all copies.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+ * WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+ * MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ * ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+ * WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ * ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+ * OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+ */
+
+================================================================================
+2. jedisct1/minisign (ISC License)
+================================================================================
+Source: https://github.com/jedisct1/minisign
+Scope in this repository:
+  - Minisign .pub, .key, and .minisig binary/text box format specification, behavior compatibility, and differential test vectors.
+
+ISC License
+
+Copyright (c) 2015-2026 Frank Denis <j at pureftpd dot org>
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY
+AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
+LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR
+OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+PERFORMANCE OF THIS SOFTWARE.
+
+================================================================================
+3. TweetNaCl (Public Domain)
+================================================================================
+Source: https://tweetnacl.cr.yp.to/
+Authors: Daniel J. Bernstein, Bernard van Gastel, Wesley Janssen, Tanja Lange, Peter Schwabe, and Sjaak Smetsers
+License: Public Domain
+Scope in this repository:
+  - 16-limb GF(2^255-19) field arithmetic (car25519, sel25519, e_pack, e_unpack) and modulo-L scalar reduction / point decoding (mod_l, point_unpack_neg) in internal/ed25519/ed25519.mbt are adapted from TweetNaCl and extended with strict RFC 8032 canonical point and scalar checks.

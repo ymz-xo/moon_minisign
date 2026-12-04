@@ -1,4 +1,9 @@
 ///|
+// 16-limb GF(2^255-19) field arithmetic (car25519, sel25519, fe_pack, fe_unpack)
+// and modulo-L scalar reduction / point decoding (mod_l, point_unpack_neg) are
+// adapted from TweetNaCl (https://tweetnacl.cr.yp.to/, Public Domain) and
+// extended with strict RFC 8032 canonical point and scalar checks.
+///|
 /// Pure MoonBit RFC 8032 Ed25519 digital signature implementation.
 #derive(Eq, Debug)
 pub suberror Ed25519Error {

@@ -116,5 +116,8 @@ moon test --target js
 
 ## Attribution & License
 
-- Protocol specification and reference compatibility: [jedisct1/minisign](https://github.com/jedisct1/minisign) (ISC License).
-- This project is an independent clean-room MoonBit implementation licensed under the **Apache-2.0 License**. See [LICENSE](./LICENSE).
+- Original MoonBit source code in this repository is licensed under the **Apache-2.0 License**. See [LICENSE](./LICENSE).
+- `libsodium_pickparams` in `internal/scrypt/scrypt.mbt` is ported from [jedisct1/libsodium](https://github.com/jedisct1/libsodium) (`src/libsodium/crypto_pwhash/scryptsalsa208sha256/pwhash_scryptsalsa208sha256.c`, Copyright (c) 2013-2026 Frank Denis, **ISC License**).
+- Minisign file format specification and differential test compatibility reference [jedisct1/minisign](https://github.com/jedisct1/minisign) (Copyright (c) 2015-2026 Frank Denis, **ISC License**).
+- 16-limb `GF(2^255-19)` field arithmetic and scalar reduction in `internal/ed25519/ed25519.mbt` are adapted from [TweetNaCl](https://tweetnacl.cr.yp.to/) (**Public Domain**).
+- Full third-party copyright and license notices are distributed in [THIRD_PARTY_NOTICES](./THIRD_PARTY_NOTICES).

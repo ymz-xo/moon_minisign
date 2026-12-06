@@ -63,6 +63,61 @@ pub fn PrehashVerifier::verify(
 }
 
 ///|
+/// Finalize the streaming BLAKE2b-512 digest once and verify a prehashed (`ED`)
+/// signature against a ring of trusted maintainer public keys.
+/// Returns the matching `(PublicKey, trusted_comment)` on success.
+pub fn PrehashVerifier::verify_with_keyring(
+  self : PrehashVerifier,
+  keys : Array[PublicKey],
+  signature : Signature,
+) -> (PublicKey, String) raise MinisignError {
+  if !signature.prehashed {
+    raise LegacySignatureDisallowed
+  }
+  let digest = self.hasher.finalize()
+  let comment_bytes = string_to_utf8_bytes(signature.trusted_comment)
+  let global_msg = concat_bytes(signature.signature, comment_bytes)
+  let mut matched_id = false
+  let mut last_err : MinisignError = KeyIdMismatch
+  for pk in keys {
+    if pk.matches_signature(signature) {
+      matched_id = true
+      let ok_data = @ed25519.verify(pk.public_key, digest, signature.signature) catch {
+        _ => {
+          last_err = CryptoError("ed25519 verification error")
+          false
+        }
+      }
+      if !ok_data {
+        if last_err is KeyIdMismatch {
+          last_err = InvalidSignature
+        }
+        continue
+      }
+      let ok_global = @ed25519.verify(
+        pk.public_key,
+        global_msg,
+        signature.global_signature,
+      ) catch {
+        _ => {
+          last_err = CryptoError("ed25519 trusted comment verification error")
+          false
+        }
+      }
+      if !ok_global {
+        last_err = InvalidTrustedCommentSignature
+        continue
+      }
+      return (pk, signature.trusted_comment)
+    }
+  }
+  if !matched_id {
+    raise KeyIdMismatch
+  }
+  raise last_err
+}
+
+///|
 pub struct PrehashSigner {
   hasher : @blake2b.Hasher
 }

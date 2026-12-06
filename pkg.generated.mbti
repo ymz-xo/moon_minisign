@@ -60,6 +60,7 @@ pub struct PrehashVerifier {
 pub fn PrehashVerifier::new() -> Self
 pub fn PrehashVerifier::update(Self, Bytes) -> Unit
 pub fn PrehashVerifier::verify(Self, PublicKey, Signature) -> String raise MinisignError
+pub fn PrehashVerifier::verify_with_keyring(Self, Array[PublicKey], Signature) -> (PublicKey, String) raise MinisignError
 
 #derive(Eq, @debug.Debug)
 pub struct PublicKey {
@@ -69,6 +70,7 @@ pub struct PublicKey {
 }
 pub fn PublicKey::from_base64(String, untrusted_comment? : String) -> Self raise MinisignError
 pub fn PublicKey::from_box(String) -> Self raise MinisignError
+pub fn PublicKey::from_keyring_text(String) -> Array[Self] raise MinisignError
 pub fn PublicKey::key_id_bytes(Self) -> Bytes
 pub fn PublicKey::key_id_hex(Self) -> String
 pub fn PublicKey::matches_signature(Self, Signature) -> Bool

@@ -67,3 +67,58 @@ test "SecretKey::reencrypt rotates passphrase while preserving keypair" {
   )
   assert_eq(@moon_minisign.SecretKey::from_box(plain_box), sk)
 }
+
+///|
+test "PublicKey::from_keyring_text parses mixed boxes, bare keys, comments, and rejects invalid inputs" {
+  let sk1 = @moon_minisign.SecretKey::from_seed(
+    Bytes::makei(32, fn(i) { (11 + i).to_byte() }),
+    b"\x10\x01\x02\x03\x04\x05\x06\x07",
+  )
+  let sk2 = @moon_minisign.SecretKey::from_seed(
+    Bytes::makei(32, fn(i) { (44 + i).to_byte() }),
+    b"\x20\x01\x02\x03\x04\x05\x06\x07",
+  )
+  let pk1 = sk1.public_key()
+  let pk2 = sk2.public_key()
+  let keyring_txt = "# Release maintainers keyring\r\n\r\n" +
+    "untrusted comment: maintainer-alpha\r\n" +
+    pk1.to_base64() +
+    "\r\n\r\n# Bare single-line key\n  " +
+    pk2.to_base64() +
+    "  \n"
+  let parsed = @moon_minisign.PublicKey::from_keyring_text(keyring_txt)
+  assert_eq(parsed.length(), 2)
+  assert_eq(parsed[0].to_base64(), pk1.to_base64())
+  assert_eq(parsed[0].untrusted_comment(), "maintainer-alpha")
+  assert_eq(parsed[1].to_base64(), pk2.to_base64())
+  // Empty keyring rejected
+  let r_empty = Ok(
+    @moon_minisign.PublicKey::from_keyring_text("# only comments\n\n   \n"),
+  ) catch {
+    e => Err(e)
+  }
+  assert_true(r_empty is Err(@moon_minisign.InvalidPublicKeyFormat(_)))
+  // Dangling untrusted comment rejected
+  let r_dangling = Ok(
+    @moon_minisign.PublicKey::from_keyring_text(
+      "untrusted comment: missing key line\n",
+    ),
+  ) catch {
+    e => Err(e)
+  }
+  assert_true(r_dangling is Err(@moon_minisign.InvalidPublicKeyFormat(_)))
+  // Consecutive untrusted comments rejected
+  let r_double = Ok(
+    @moon_minisign.PublicKey::from_keyring_text(
+      "untrusted comment: first\nuntrusted comment: second\n\{pk1.to_base64()}\n",
+    ),
+  ) catch {
+    e => Err(e)
+  }
+  assert_true(r_double is Err(@moon_minisign.InvalidPublicKeyFormat(_)))
+  // Invalid Base64 key rejected
+  let r_bad = Ok(@moon_minisign.PublicKey::from_keyring_text("not-valid!!!\n")) catch {
+    e => Err(e)
+  }
+  assert_true(r_bad is Err(@moon_minisign.InvalidPublicKeyFormat(_)))
+}

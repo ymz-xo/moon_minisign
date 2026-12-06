@@ -48,6 +48,78 @@ pub fn verify_with_keyring(
 }
 
 ///|
+fn trim_ascii_ws(s : String) -> String {
+  let chars = s.to_array()
+  let mut start = 0
+  let mut end = chars.length()
+  while start < end &&
+        (
+          chars[start] == ' ' ||
+          chars[start] == '\t' ||
+          chars[start] == '\r' ||
+          chars[start] == '\n'
+        ) {
+    start += 1
+  }
+  while end > start &&
+        (
+          chars[end - 1] == ' ' ||
+          chars[end - 1] == '\t' ||
+          chars[end - 1] == '\r' ||
+          chars[end - 1] == '\n'
+        ) {
+    end -= 1
+  }
+  let buf = StringBuilder(capacity=end - start)
+  for i in start..<end {
+    buf.write_char(chars[i])
+  }
+  buf.to_string()
+}
+
+///|
+/// Parse a multi-key Minisign keyring text file containing 2-line `.pub` boxes
+/// (`untrusted comment: ...` followed by Base64 public key) and/or standalone
+/// single-line Base64 public keys. Blank lines and `#`-prefixed comments are ignored.
+pub fn PublicKey::from_keyring_text(
+  content : String,
+) -> Array[PublicKey] raise MinisignError {
+  let raw_lines = split_lines_trimmed(content)
+  let lines : Array[String] = []
+  for raw in raw_lines {
+    let trimmed = trim_ascii_ws(raw)
+    if trimmed.length() > 0 && !trimmed.has_prefix("#") {
+      lines.push(trimmed)
+    }
+  }
+  let keys : Array[PublicKey] = []
+  let mut i = 0
+  while i < lines.length() {
+    match strip_prefix(lines[i], untrusted_comment_prefix) {
+      Some(comment) => {
+        if i + 1 >= lines.length() {
+          raise InvalidPublicKeyFormat("dangling untrusted comment in keyring")
+        }
+        let next_line = lines[i + 1]
+        if next_line.has_prefix(untrusted_comment_prefix) {
+          raise InvalidPublicKeyFormat("dangling untrusted comment in keyring")
+        }
+        keys.push(PublicKey::from_base64(next_line, untrusted_comment=comment))
+        i += 2
+      }
+      None => {
+        keys.push(PublicKey::from_base64(lines[i]))
+        i += 1
+      }
+    }
+  }
+  if keys.length() == 0 {
+    raise InvalidPublicKeyFormat("no public keys found in keyring")
+  }
+  keys
+}
+
+///|
 /// Rotate (or add/remove) the scrypt passphrase on a Minisign `.key` box
 /// without changing the underlying Ed25519 keypair (equivalent to `minisign -C`).
 /// Pass an empty `new_password` to output an unencrypted (`-W`) key box.

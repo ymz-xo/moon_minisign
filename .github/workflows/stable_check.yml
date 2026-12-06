@@ -44,3 +44,12 @@ jobs:
       - name: moon test --release
         run: |
           moon test --target all --release
+
+      - name: run cross-target example
+        run: |
+          moon run --target wasm-gc examples/release_workflow
+          moon run --target js examples/release_workflow
+
+      - name: validate package manifest
+        run: |
+          moon package --list

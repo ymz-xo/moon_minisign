@@ -5,3 +5,7 @@ import {
 }
 
 pkgtype(kind: "executable")
+
+options(
+  targets: { "main_e2e_wbtest.mbt": [ "js", "native" ] },
+)

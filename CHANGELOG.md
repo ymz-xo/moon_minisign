@@ -2,6 +2,15 @@
 
 All notable changes to `ymz-xo/moon_minisign` are documented in this file.
 
+## [0.2.1] - 2026-12-26
+
+### Added
+- Package-level documentation (`cmd/main/README.md` and `examples/release_workflow/README.md`) so `mooncakes.io` renders complete package summaries for all executable subpackages.
+- `ARCHITECTURE.md` documenting layered design, technical trade-offs, protocol quirks caught by live `minisign 0.12` differential testing, and explicit scope boundaries.
+
+### Changed
+- Verified compatibility against the latest December 2026 MoonBit toolchain (`moon check --deny-warn`, `moon fmt`, `moon test` across `wasm`, `wasm-gc`, `js`, and `native` via CI).
+
 ## [0.2.0] - 2026-12-06
 
 ### Added

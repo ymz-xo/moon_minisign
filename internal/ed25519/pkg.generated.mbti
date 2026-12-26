@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "ymz-xo/moon_minisign/internal/ed25519"
 
 import {

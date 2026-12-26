@@ -3,7 +3,7 @@
 /// verification, keyring lookup, public key recovery, and passphrase rotation.
 fn usage_text() -> String {
   let lines = [
-    "moon_minisign 0.2.0 - Pure MoonBit Minisign CLI (compatible with minisign 0.12)",
+    "moon_minisign 0.2.1 - Pure MoonBit Minisign CLI (compatible with minisign 0.12)",
     "", "Subcommand Usage:", "  generate        -p <pub> -s <sec> [-W | --password <pw>] [--sensitive] [-q]",
     "  sign            -m <file> -s <sec> [-x <sig>] [-t <trusted>] [-c <untrusted>] [-H | -l] [--password <pw>] [-q]",
     "  verify          -m <file> (-p <pub> | -P <b64> | --keyring <file>) [-x <sig>] [-H | --no-legacy] [-Q] [-q]",
@@ -26,7 +26,7 @@ fn usage_text() -> String {
 
 ///|
 fn version_text() -> String {
-  "moon_minisign 0.2.0 (compatible with minisign 0.12)"
+  "moon_minisign 0.2.1 (compatible with minisign 0.12)"
 }
 
 ///|

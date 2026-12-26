@@ -4,7 +4,7 @@
 
 A pure MoonBit implementation of **[Minisign](https://jedisct1.github.io/minisign/)** (`Ed25519` + `BLAKE2b` + `scrypt`) digital signature library and CLI tool — **100% byte-for-byte interoperable** with official `jedisct1/minisign 0.12`, with zero external C runtime dependencies.
 
-[中文说明](#中文说明) | [Quick Start](#quick-start) | [CLI Usage](#cli-usage) | [Runnable Example](#runnable-example) | [Benchmarks](#benchmarks) | [Verification Report](#verification--differential-testing)
+[中文说明](#中文说明) | [Quick Start](#quick-start) | [CLI Usage](#cli-usage) | [Runnable Example](#runnable-example) | [Benchmarks](#benchmarks) | [Architecture](./ARCHITECTURE.md) | [Verification Report](#verification--differential-testing)
 
 ---
 

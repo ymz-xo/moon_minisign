@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>moon_minisign — Pure MoonBit wasm-gc Minisign Studio</title>
+    <meta
+      name="description"
+      content="100% client-side Minisign (Ed25519 + BLAKE2b + scrypt) digital signature verifier, signer, and key manager powered by pure MoonBit WebAssembly GC."
+    />
+    <link rel="stylesheet" href="./styles.css?v=0.3.0" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">🔐</div>
+          <div>
+            <h1>moon_minisign <span>Studio</span></h1>
+            <p class="subtitle">
+              Pure MoonBit <code>Ed25519</code> · <code>BLAKE2b</code> ·
+              <code>scrypt</code> — 100% interoperable with
+              <code>minisign 0.12</code>
+            </p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span id="wasm-badge" class="badge loading">
+            <span class="dot"></span>
+            <span id="wasm-status">Loading wasm-gc…</span>
+          </span>
+          <a
+            class="nav-link"
+            href="https://mooncakes.io/docs/ymz-xo/moon_minisign"
+            target="_blank"
+            rel="noreferrer"
+            >mooncakes.io ↗</a
+          >
+          <a
+            class="nav-link"
+            href="https://github.com/ymz-xo/moon_minisign"
+            target="_blank"
+            rel="noreferrer"
+            >GitHub ↗</a
+          >
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div id="boot-error" class="alert error hidden" role="alert"></div>
+
+      <section class="privacy-bar">
+        <span>
+          <strong>Zero server uploads:</strong> All cryptographic operations run
+          locally inside a <strong>~50 KiB</strong> zero-import MoonBit
+          <code>wasm-gc</code> binary using Web Crypto CSPRNG.
+        </span>
+      </section>
+
+      <nav class="tabs" role="tablist" aria-label="Minisign tools">
+        <button class="tab active" role="tab" data-tab="verify" aria-selected="true">
+          1. Verify Signature
+        </button>
+        <button class="tab" role="tab" data-tab="sign" aria-selected="false">
+          2. Sign File / Text
+        </button>
+        <button class="tab" role="tab" data-tab="keygen" aria-selected="false">
+          3. Generate Keypair
+        </button>
+        <button class="tab" role="tab" data-tab="tools" aria-selected="false">
+          4. Key Tools &amp; Inspector
+        </button>
+      </nav>
+
+      <!-- TAB 1: VERIFY -->
+      <section id="panel-verify" class="panel active" role="tabpanel">
+        <div class="panel-head">
+          <div>
+            <h2>Verify Minisign Signature</h2>
+            <p>
+              Preloaded with a live <code>jedisct1/minisign 0.12</code>
+              differential test vector. Verify text or drop any local file for
+              chunked BLAKE2b-512 streaming verification.
+            </p>
+          </div>
+          <div class="preset-actions">
+            <button id="btn-load-official" class="btn secondary small" type="button">
+              Load Official minisign 0.12 Vector
+            </button>
+            <button id="btn-tamper-payload" class="btn danger small" type="button">
+              Simulate Payload Tamper
+            </button>
+            <button id="btn-tamper-comment" class="btn danger small" type="button">
+              Simulate Trusted Comment Tamper
+            </button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <div class="label-row">
+              <label for="verify-pk">Public Key (<code>.pub</code>, Base64 <code>-P</code>, or Keyring)</label>
+              <label class="checkbox-inline">
+                <input id="verify-keyring-mode" type="checkbox" />
+                Multi-key keyring mode
+              </label>
+            </div>
+            <textarea id="verify-pk" rows="4" spellcheck="false"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="verify-sig">Signature Box (<code>.minisig</code>)</label>
+            <textarea id="verify-sig" rows="4" spellcheck="false"></textarea>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label for="verify-text">Payload (Text or Local File)</label>
+            <div class="file-inline">
+              <input id="verify-file" type="file" />
+              <button id="verify-clear-file" class="btn secondary small hidden" type="button">
+                Use Text Input
+              </button>
+            </div>
+          </div>
+          <div id="verify-file-banner" class="file-banner hidden"></div>
+          <textarea
+            id="verify-text"
+            rows="3"
+            spellcheck="false"
+            placeholder="Enter or paste UTF-8 payload text, or select a local file above..."
+          ></textarea>
+        </div>
+
+        <div class="action-bar">
+          <button id="btn-verify" class="btn primary" type="button">
+            Verify Signature in wasm-gc
+          </button>
+          <label class="checkbox-inline">
+            <input id="verify-allow-legacy" type="checkbox" checked />
+            Allow legacy non-prehashed (<code>Ed</code>) signatures
+          </label>
+        </div>
+
+        <div id="verify-result" class="result-card hidden"></div>
+      </section>
+
+      <!-- TAB 2: SIGN -->
+      <section id="panel-sign" class="panel" role="tabpanel">
+        <div class="panel-head">
+          <div>
+            <h2>Sign File or Text Payload</h2>
+            <p>
+              Sign using an unencrypted (<code>-W</code>) or scrypt-encrypted
+              (<code>Sc+B2</code>) Minisign secret key. Files are streamed via
+              <code>PrehashSigner</code> in 64 KiB chunks.
+            </p>
+          </div>
+          <div class="preset-actions">
+            <button id="btn-sign-load-demo" class="btn secondary small" type="button">
+              Load Demo Encrypted Key (pw: moonbit-rocks)
+            </button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="sign-sk">Secret Key Box (<code>.key</code>)</label>
+            <textarea id="sign-sk" rows="4" spellcheck="false" placeholder="untrusted comment: minisign encrypted secret key&#10;RWRT..."></textarea>
+          </div>
+          <div class="stack">
+            <div class="field">
+              <label for="sign-pw">Passphrase (leave blank for <code>-W</code> unencrypted key)</label>
+              <input id="sign-pw" type="password" placeholder="Enter passphrase..." />
+            </div>
+            <div class="field">
+              <label for="sign-tc">Trusted Comment (cryptographically bound)</label>
+              <input id="sign-tc" type="text" value="timestamp:1766820000	file:release.bin" />
+            </div>
+            <div class="field">
+              <label for="sign-uc">Untrusted Comment</label>
+              <input id="sign-uc" type="text" value="signature from moon_minisign wasm-gc studio" />
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label for="sign-text">Payload to Sign (Text or Local File)</label>
+            <div class="file-inline">
+              <input id="sign-file" type="file" />
+              <button id="sign-clear-file" class="btn secondary small hidden" type="button">
+                Use Text Input
+              </button>
+            </div>
+          </div>
+          <div id="sign-file-banner" class="file-banner hidden"></div>
+          <textarea id="sign-text" rows="3" spellcheck="false">MoonBit Minisign differential test payload!</textarea>
+        </div>
+
+        <div class="action-bar">
+          <button id="btn-sign" class="btn primary" type="button">
+            Sign Payload in wasm-gc
+          </button>
+          <label class="checkbox-inline">
+            <input id="sign-prehashed" type="checkbox" checked />
+            Prehashed <code>ED</code> mode (BLAKE2b-512, recommended)
+          </label>
+        </div>
+
+        <div id="sign-result" class="result-card hidden"></div>
+      </section>
+
+      <!-- TAB 3: KEYGEN -->
+      <section id="panel-keygen" class="panel" role="tabpanel">
+        <div class="panel-head">
+          <div>
+            <h2>Generate Minisign Keypair</h2>
+            <p>
+              Entropy is drawn from browser <code>crypto.getRandomValues</code>
+              and processed by pure MoonBit Ed25519 + scrypt inside
+              <code>wasm-gc</code>.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="kg-mode">Secret Key Protection</label>
+            <select id="kg-mode">
+              <option value="2">Encrypted — libsodium interactive (16 MiB, minisign 0.12 CLI compatible)</option>
+              <option value="1">Encrypted — fast browser scrypt (1 MiB)</option>
+              <option value="0">Unencrypted (-W, zeroed KDF)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="kg-pw">Passphrase (required when encrypted)</label>
+            <input id="kg-pw" type="password" value="moonbit-2026" />
+          </div>
+          <div class="field">
+            <label for="kg-comment">Key Comment</label>
+            <input id="kg-comment" type="text" value="minisign encrypted secret key" />
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <button id="btn-keygen" class="btn primary" type="button">
+            Generate Keypair in wasm-gc
+          </button>
+        </div>
+
+        <div id="kg-result" class="result-card hidden"></div>
+      </section>
+
+      <!-- TAB 4: KEY TOOLS & INSPECTOR -->
+      <section id="panel-tools" class="panel" role="tabpanel">
+        <div class="grid-2">
+          <div class="subcard">
+            <h3>Recreate Public Key (<code>-R</code>) &amp; Rotate Passphrase (<code>-C</code>)</h3>
+            <div class="field">
+              <label for="tool-sk">Secret Key Box (<code>.key</code>)</label>
+              <textarea id="tool-sk" rows="4" spellcheck="false" placeholder="Paste .key content..."></textarea>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="tool-old-pw">Current Passphrase</label>
+                <input id="tool-old-pw" type="password" placeholder="Leave blank if -W" />
+              </div>
+              <div class="field">
+                <label for="tool-new-pw">New Passphrase (blank = strip to -W)</label>
+                <input id="tool-new-pw" type="password" placeholder="New passphrase..." />
+              </div>
+            </div>
+            <div class="action-bar">
+              <button id="btn-recreate-pub" class="btn secondary" type="button">
+                Recreate .pub (-R)
+              </button>
+              <button id="btn-rotate-pw" class="btn primary" type="button">
+                Rotate / Strip Password (-C)
+              </button>
+            </div>
+            <div id="tool-key-result" class="result-card hidden"></div>
+          </div>
+
+          <div class="subcard">
+            <h3>Wire Format Inspector</h3>
+            <div class="field">
+              <label for="tool-inspect-input">Paste <code>.minisig</code>, <code>.pub</code>, or Base64 Public Key</label>
+              <textarea id="tool-inspect-input" rows="5" spellcheck="false" placeholder="Paste signature or public key box..."></textarea>
+            </div>
+            <div class="action-bar">
+              <button id="btn-inspect-sig" class="btn secondary" type="button">
+                Inspect Signature
+              </button>
+              <button id="btn-inspect-pub" class="btn secondary" type="button">
+                Inspect Public Key
+              </button>
+            </div>
+            <div id="tool-inspect-result" class="result-card hidden"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>
+        Built with <strong>MoonBit</strong> (<code>moonc v1.0.0-rc3</code> ·
+        <code>wasm-gc</code>) · Licensed under Apache-2.0 ·
+        <a href="https://github.com/ymz-xo/moon_minisign" target="_blank" rel="noreferrer">Source on GitHub</a>
+      </p>
+    </footer>
+
+    <script type="module" src="./app.js?v=0.3.0"></script>
+  </body>
+</html>

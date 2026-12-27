@@ -2,6 +2,16 @@
 
 All notable changes to `ymz-xo/moon_minisign` are documented in this file.
 
+## [0.3.0] - 2026-12-27
+
+### Added
+- **Zero-Import Browser `wasm-gc` Library (`cmd/wasm`)**: Compiles the full Minisign stack (`Ed25519` + `BLAKE2b` + `scrypt` + streaming keyring) into a **~50 KiB** `wasm-gc` binary with **0 host imports** (`WebAssembly.instantiate(bytes, {})`), verified automatically in Node.js (`scripts/verify-web-wasm.mjs`).
+- **Interactive Browser `wasm-gc` Studio (`web/`)**: 100% client-side Web UI for streaming file verification, tamper simulation, file signing, Web Crypto CSPRNG keypair generation, public key recovery (`-R`), passphrase rotation (`-C`), and wire format inspection, deployed via `.github/workflows/pages.yml`.
+- **Coverage & Packaging Hardening**: Added `coverage_test.mbt` covering error branches and accessors (100% coverage on `keyring.mbt`; near-100% on core protocol files) and `.moonignore` to keep published `mooncakes.io` archives lean and clean.
+
+### Removed
+- Removed untouched `moon new` boilerplate `AGENTS.md` template.
+
 ## [0.2.1] - 2026-12-26
 
 ### Added

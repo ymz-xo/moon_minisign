@@ -50,6 +50,13 @@ jobs:
           moon run --target wasm-gc examples/release_workflow
           moon run --target js examples/release_workflow
 
+      - name: build and verify wasm-gc web module
+        shell: bash
+        run: |
+          moon build --target wasm-gc --release
+          cp _build/wasm-gc/release/build/cmd/wasm/wasm.wasm web/moon_minisign.wasm
+          node scripts/verify-web-wasm.mjs
+
       - name: validate package manifest
         run: |
           moon package --list

@@ -1,7 +1,7 @@
 ///|
 test "cli help, version, and unknown command dispatch" {
   match run_cli(["--help"]) {
-    Ok(s) => assert_true(s.contains("moon_minisign 0.2.1"))
+    Ok(s) => assert_true(s.contains("moon_minisign 0.3.0"))
     Err(e) => fail("unexpected error: \{e}")
   }
   match run_cli(["-v"]) {

@@ -17,7 +17,9 @@ ymz-xo/moon_minisign
 │   └── scrypt/     # FIPS 180-4 SHA-256 + HMAC-SHA256 + PBKDF2 + RFC 7914 scrypt + libsodium pickparams
 ├── Root library    # PublicKey, SecretKey, Signature, PrehashSigner, PrehashVerifier, Keyring, reencrypt
 ├── cmd/main/       # Cross-target CLI (subcommands + official minisign 0.12 -G/-S/-V/-R/-C/-Q flags)
-└── examples/       # Pure in-memory cross-target release_workflow demo
+├── cmd/wasm/       # Zero-import wasm-gc foreign library (~50 KiB binary, 0 host imports) for Web Studio
+├── examples/       # Pure in-memory cross-target release_workflow demo
+└── web/            # Standalone 100% client-side Browser wasm-gc Studio (deployed via GitHub Pages)
 ```
 
 All cryptographic primitives live under `internal/` so downstream consumers depend only on the small, audited public surface in `pkg.generated.mbti` without coupling to internal field arithmetic or KDF helpers.

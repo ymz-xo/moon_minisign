@@ -2,9 +2,12 @@
 
 [![CI](https://github.com/ymz-xo/moon_minisign/actions/workflows/stable_check.yml/badge.svg)](https://github.com/ymz-xo/moon_minisign/actions/workflows/stable_check.yml)
 
-A pure MoonBit implementation of **[Minisign](https://jedisct1.github.io/minisign/)** (`Ed25519` + `BLAKE2b` + `scrypt`) digital signature library and CLI tool — **100% byte-for-byte interoperable** with official `jedisct1/minisign 0.12`, with zero external C runtime dependencies.
+A pure MoonBit implementation of **[Minisign](https://jedisct1.github.io/minisign/)** (`Ed25519` + `BLAKE2b` + `scrypt`) digital signature library, CLI tool, and **zero-import WebAssembly (`wasm-gc`) Browser Studio** — **100% byte-for-byte interoperable** with official `jedisct1/minisign 0.12`, with zero external C runtime dependencies.
 
-[中文说明](#中文说明) | [Quick Start](#quick-start) | [CLI Usage](#cli-usage) | [Runnable Example](#runnable-example) | [Benchmarks](#benchmarks) | [Architecture](./ARCHITECTURE.md) | [Verification Report](#verification--differential-testing)
+- **Live Browser `wasm-gc` Studio**: [https://ymz-xo.github.io/moon_minisign/](https://ymz-xo.github.io/moon_minisign/) (~50 KiB `wasm-gc` binary, 0 host imports, 100% client-side)
+- **Package Registry**: [ymz-xo/moon_minisign on mooncakes.io](https://mooncakes.io/docs/ymz-xo/moon_minisign)
+
+[中文说明](#中文说明) | [Browser Studio](#browser-wasm-gc-studio) | [Quick Start](#quick-start) | [CLI Usage](#cli-usage) | [Runnable Example](#runnable-example) | [Benchmarks](#benchmarks) | [Architecture](./ARCHITECTURE.md) | [Verification Report](#verification--differential-testing)
 
 ---
 
@@ -22,6 +25,14 @@ A pure MoonBit implementation of **[Minisign](https://jedisct1.github.io/minisig
   - Streaming chunked `PrehashSigner`, `PrehashVerifier`, and `PrehashVerifier::verify_with_keyring`
   - Wildcard zero key ID, CRLF/LF line endings, and UTF-8 trusted comments
 - **Cross-Target**: Verified on `wasm`, `wasm-gc`, `js`, and `native` (via CI).
+
+---
+
+## Browser `wasm-gc` Studio
+
+Try `moon_minisign` directly in your browser at **[https://ymz-xo.github.io/moon_minisign/](https://ymz-xo.github.io/moon_minisign/)** — no installation and zero server uploads.
+
+The `web/` playground loads the compiled MoonBit `wasm-gc` foreign library (`cmd/wasm` -> `web/moon_minisign.wasm`, **~50 KiB**, **0 host imports**, instantiated via `WebAssembly.instantiate(bytes, {})`) and supports streaming local file verification, signing, Web Crypto CSPRNG key generation, public key recovery (`-R`), and passphrase rotation (`-C`).
 
 ---
 

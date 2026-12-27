@@ -4,6 +4,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
+moon update
 moon build --target wasm-gc --release
 RAW_WASM="_build/wasm-gc/release/build/cmd/wasm/wasm.wasm"
 

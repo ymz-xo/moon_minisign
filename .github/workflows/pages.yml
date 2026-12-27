@@ -27,8 +27,14 @@ jobs:
       - name: Install MoonBit toolchain
         uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
 
+      - name: Update MoonBit dependencies
+        run: moon update
+
       - name: Build wasm-gc web bundle
-        run: bash scripts/build-web.sh
+        run: |
+          moon build --target wasm-gc --release
+          cp _build/wasm-gc/release/build/cmd/wasm/wasm.wasm web/moon_minisign.wasm
+          ls -lh web/moon_minisign.wasm
 
       - name: Verify wasm-gc binary in Node.js
         run: node scripts/verify-web-wasm.mjs

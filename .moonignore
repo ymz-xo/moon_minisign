@@ -1,0 +1,11 @@
+.DS_Store
+_build/
+target/
+target
+.mooncakes/
+.moonagent/
+.github/
+.githooks/
+web/
+scripts/
+PROPOSAL.md

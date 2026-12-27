@@ -1,0 +1,43 @@
+// Generated file, DON'T EDIT IT
+package "ymz-xo/moon_minisign/cmd/wasm"
+
+// Values
+pub fn ms_generate_keypair(Int32) -> Int32
+
+pub fn ms_get_err_byte(Int32) -> Int32
+
+pub fn ms_get_err_len() -> Int32
+
+pub fn ms_get_out_byte(Int32) -> Int32
+
+pub fn ms_get_out_len() -> Int32
+
+pub fn ms_manage_key_or_inspect(Int32) -> Int32
+
+pub fn ms_push_data_byte(Int32) -> Unit
+
+pub fn ms_push_rand_byte(Int32) -> Unit
+
+pub fn ms_push_str_char(Int32, Int32) -> Unit
+
+pub fn ms_reset() -> Unit
+
+pub fn ms_sign_bytes(Int32) -> Int32
+
+pub fn ms_sign_stream() -> Int32
+
+pub fn ms_stream_push_byte(Int32) -> Unit
+
+pub fn ms_stream_reset() -> Unit
+
+pub fn ms_verify_bytes(Int32, Int32) -> Int32
+
+pub fn ms_verify_stream(Int32) -> Int32
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

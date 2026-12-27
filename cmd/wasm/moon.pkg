@@ -1,0 +1,8 @@
+import {
+  "moonbitlang/core/encoding/utf8",
+  "ymz-xo/moon_minisign" @minisign,
+}
+
+supported_targets = "wasm-gc+wasm+js"
+
+pkgtype(kind: "foreign_library")

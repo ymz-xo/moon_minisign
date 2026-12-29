@@ -60,4 +60,4 @@ Source: https://tweetnacl.cr.yp.to/
 Authors: Daniel J. Bernstein, Bernard van Gastel, Wesley Janssen, Tanja Lange, Peter Schwabe, and Sjaak Smetsers
 License: Public Domain
 Scope in this repository:
-  - 16-limb GF(2^255-19) field arithmetic (car25519, sel25519, e_pack, e_unpack) and modulo-L scalar reduction / point decoding (mod_l, point_unpack_neg) in internal/ed25519/ed25519.mbt are adapted from TweetNaCl and extended with strict RFC 8032 canonical point and scalar checks.
+  - 16-limb GF(2^255-19) field arithmetic (car25519, sel25519, fe_pack, fe_unpack) and modulo-L scalar reduction / point decoding (mod_l, point_unpack_neg) in internal/ed25519/ed25519.mbt are adapted from TweetNaCl and extended with strict RFC 8032 canonical point and scalar checks.
